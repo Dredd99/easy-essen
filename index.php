@@ -24,9 +24,10 @@ require_once __DIR__ . '/config/db.php';
   <link rel="stylesheet" href="assets/css/style.css">
   
   <!-- Feature Stylesheets (To be enabled as members deliver their modules) -->
-  <!-- <link rel="stylesheet" href="assets/css/menu.css"> -->
-  <!-- <link rel="stylesheet" href="assets/css/customize.css"> -->
-  <!-- <link rel="stylesheet" href="assets/css/cart.css"> -->
+<!-- Feature Stylesheets -->
+<link rel="stylesheet" href="assets/css/menu.css">
+<link rel="stylesheet" href="assets/css/customize.css">
+<link rel="stylesheet" href="assets/css/cart.css">
 </head>
 <body>
 
@@ -221,8 +222,9 @@ require_once __DIR__ . '/config/db.php';
   <script src="assets/js/main.js"></script>
 
   <!-- Feature Scripts (To be added as members deliver their modules) -->
-  <!-- <script src="assets/js/menu.js"></script> -->
-  <!-- <script src="assets/js/customize.js"></script> -->
-  <!-- <script src="assets/js/cart.js"></script> -->
+<!-- Feature Scripts -->
+<script src="assets/js/menu.js"></script>
+<script src="assets/js/customize.js"></script>
+<script src="assets/js/cart.js"></script>
 </body>
 </html>

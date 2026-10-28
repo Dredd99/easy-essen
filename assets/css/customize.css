@@ -1,13 +1,672 @@
 /**
  * Easy Essen - US-02: Customize Food Items Stylesheet
  * Assigned to: Member 2
+ *
  * Feature Scope:
- *   - Customization modal dialog & backdrop
- *   - Customization group headers (Portion Size, Spice Level, Add-ons)
- *   - Radio button options for single-choice restrictions
- *   - Checkbox options for multiple-choice add-ons
- *   - Real-time price calculation display (THB ฿)
- *   - "Confirm Customization" / "Add to Cart" modal actions
+ *   - Customization modal dialog & backdrop overlay
+ *   - Food item summary header (thumbnail, title, base price)
+ *   - Customization group containers (headers, requirements badge, selection limits)
+ *   - Single-choice radio options & multiple-choice checkbox options
+ *   - Dynamic option states (selected, hover, disabled/sold-out)
+ *   - Quantity stepper controls (+ / - buttons and integer input)
+ *   - Real-time price breakdown & sticky action footer
+ *   - Accessible validation alerts and error highlights
+ *   - Mobile responsive layout
  */
 
-/* Member 2: Add US-02 styles below when implementing feature */
+/* ==========================================================================
+   1. Modal Overlay & Dialog Container
+   ========================================================================== */
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  opacity: 0;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.modal-overlay.is-active,
+.modal-overlay.is-open {
+  display: flex !important;
+  opacity: 1;
+}
+
+.modal-container {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
+  transform: translateY(12px) scale(0.98);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease-in-out;
+  position: relative;
+}
+
+.modal-overlay.is-active .modal-container,
+.modal-overlay.is-open .modal-container {
+  transform: translateY(0) scale(1);
+}
+
+/* ==========================================================================
+   2. Customization Modal Header & Close Action
+   ========================================================================== */
+
+.customize-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-card);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.customize-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.customize-modal-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.customize-modal-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.modal-close-btn {
+  background: transparent;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+  padding: 0;
+  line-height: 1;
+}
+
+.modal-close-btn:hover,
+.modal-close-btn:focus-visible {
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+/* ==========================================================================
+   3. Food Item Summary Card
+   ========================================================================== */
+
+.customize-food-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: linear-gradient(180deg, var(--primary-light) 0%, #fffaf5 100%);
+  border-bottom: 1px solid #ffe0b2;
+}
+
+.customize-food-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+  background-color: #ffe0b2;
+}
+
+.customize-food-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.customize-food-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 3px;
+  line-height: 1.3;
+}
+
+.customize-food-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-bottom: var(--space-xs);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.customize-food-price-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary);
+  background-color: #ffffff;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid #ffcc80;
+}
+
+/* ==========================================================================
+   4. Scrollable Body & Validation Banner
+   ========================================================================== */
+
+.customize-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-md) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.customize-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  background-color: #ffebee;
+  border: 1px solid #ffcdd2;
+  color: #c62828;
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  animation: shake 0.3s ease-in-out;
+}
+
+.customize-alert[hidden] {
+  display: none !important;
+}
+
+.customize-alert-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   5. Customization Groups & Options
+   ========================================================================== */
+
+.customization-group {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.customization-group.has-error {
+  border-color: #ef5350;
+  background-color: #fffafa;
+  box-shadow: 0 0 0 1px #ef5350;
+}
+
+.customization-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-xs);
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.customization-group-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.customization-group-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+}
+
+.badge-required {
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.badge-optional {
+  background-color: var(--bg-surface);
+  color: var(--text-muted);
+}
+
+.customization-group-rule {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: var(--space-sm);
+}
+
+.customization-group-error {
+  display: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #c62828;
+  margin-bottom: var(--space-xs);
+}
+
+.customization-group.has-error .customization-group-error {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Options Grid/List */
+.customization-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.customization-option-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: var(--transition);
+  user-select: none;
+}
+
+.customization-option-item:hover:not(.is-disabled) {
+  border-color: var(--primary);
+  background-color: #fffaf5;
+}
+
+.customization-option-item.is-selected {
+  border-color: var(--primary);
+  background-color: var(--primary-light);
+}
+
+.customization-option-item.is-disabled {
+  opacity: 0.55;
+  background-color: var(--bg-surface);
+  border-color: var(--border-color);
+  cursor: not-allowed;
+}
+
+.option-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex: 1;
+  min-width: 0;
+}
+
+/* Radio & Checkbox styling */
+.option-input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-dark);
+  background-color: #ffffff;
+  margin: 0;
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+
+.option-input[type="radio"] {
+  border-radius: 50%;
+}
+
+.option-input[type="checkbox"] {
+  border-radius: 4px;
+}
+
+.option-input:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+.option-input[type="radio"]:checked::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+
+.option-input[type="checkbox"]:checked::before {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-top: -2px;
+}
+
+.option-input:disabled {
+  cursor: not-allowed;
+  border-color: var(--border-dark);
+  background-color: #e9ecef;
+}
+
+.option-name {
+  font-size: 0.92rem;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.customization-option-item.is-disabled .option-name {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.option-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-shrink: 0;
+}
+
+.option-price-tag {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.option-price-tag.has-charge {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.option-status-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--status-soldout);
+  background-color: #ffebee;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+
+/* ==========================================================================
+   6. Quantity Selector Section
+   ========================================================================== */
+
+.customize-quantity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md);
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  margin-top: var(--space-xs);
+}
+
+.quantity-label-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.quantity-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.quantity-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.quantity-stepper {
+  display: inline-flex;
+  align-items: center;
+  background-color: #ffffff;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.quantity-btn {
+  background: transparent;
+  border: none;
+  width: 38px;
+  height: 38px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  user-select: none;
+}
+
+.quantity-btn:hover:not(:disabled) {
+  background-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.quantity-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background-color: #f8f9fa;
+}
+
+.quantity-input {
+  width: 48px;
+  height: 38px;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  border: none;
+  border-left: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.quantity-input::-webkit-outer-spin-button,
+.quantity-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.quantity-input:focus {
+  outline: none;
+  background-color: #fffaf5;
+}
+
+/* ==========================================================================
+   7. Modal Footer, Price Summary & Actions
+   ========================================================================== */
+
+.customize-modal-footer {
+  padding: var(--space-md) var(--space-lg);
+  border-top: 1px solid var(--border-color);
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.03);
+}
+
+.customize-price-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.price-summary-breakdown {
+  display: flex;
+  flex-direction: column;
+}
+
+.unit-price-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.unit-price-value {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.subtotal-wrap {
+  text-align: right;
+}
+
+.subtotal-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.subtotal-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.1;
+}
+
+.customize-actions-row {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.customize-actions-row .btn {
+  flex: 1;
+  padding: 12px 18px;
+  font-size: 0.98rem;
+}
+
+.customize-actions-row .btn-cancel {
+  flex: 0 0 auto;
+  min-width: 100px;
+}
+
+.customize-actions-row .btn-add-cart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  background-color: var(--primary);
+  color: var(--text-light);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+}
+
+.customize-actions-row .btn-add-cart:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+}
+
+.customize-actions-row .btn-add-cart:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   8. Animations & Accessibility
+   ========================================================================== */
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+/* High contrast outline for keyboard focus navigation */
+.modal-container :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   9. Mobile Responsiveness
+   ========================================================================== */
+
+@media (max-width: 576px) {
+  .modal-overlay {
+    padding: var(--space-xs);
+    align-items: flex-end;
+  }
+
+  .modal-container {
+    max-height: 94vh;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .customize-modal-header,
+  .customize-food-summary,
+  .customize-modal-body,
+  .customize-modal-footer {
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
+  }
+
+  .customize-food-thumb {
+    width: 60px;
+    height: 60px;
+  }
+
+  .customize-food-name {
+    font-size: 1.05rem;
+  }
+
+  .subtotal-value {
+    font-size: 1.2rem;
+  }
+
+  .customize-actions-row .btn {
+    padding: 10px 14px;
+    font-size: 0.92rem;
+  }
+}
