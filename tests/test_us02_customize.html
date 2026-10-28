@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>US-02 Customize Food Items — Interactive & Automated Test Suite</title>
+
+  <!-- Shared Stylesheet & Feature Stylesheet -->
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/customize.css">
+
+  <style>
+    .test-dashboard {
+      padding: var(--space-xl) 0;
+    }
+    .test-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .test-buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .test-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 14px 18px;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      cursor: pointer;
+      text-align: left;
+      transition: var(--transition);
+    }
+    .test-btn:hover {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+    }
+    .test-btn-title {
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+    .test-btn-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .log-panel {
+      background: #1e293b;
+      color: #e2e8f0;
+      font-family: monospace;
+      font-size: 0.85rem;
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      max-height: 280px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .test-results-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--space-md);
+      font-size: 0.9rem;
+    }
+    .test-results-table th, .test-results-table td {
+      border: 1px solid var(--border-color);
+      padding: 10px 14px;
+      text-align: left;
+    }
+    .test-results-table th {
+      background-color: var(--bg-surface);
+      font-weight: 700;
+    }
+    .status-pass {
+      color: #2e7d32;
+      font-weight: 700;
+    }
+    .status-fail {
+      color: #d32f2f;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon">🧪</span>
+        <div class="brand-text">
+          <h1>Easy Essen Test Harness</h1>
+          <span class="brand-tagline">US-02: Customize Food Items</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="currency-badge">THB (฿) Currency</span>
+        <button id="run-automated-tests-btn" class="btn btn-primary" type="button">
+          ▶ Run Automated Test Suite
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content test-dashboard">
+    <div class="container">
+
+      <!-- Test Controls Section -->
+      <section class="test-card">
+        <h2>Manual Interactive Triggers</h2>
+        <p class="text-muted">Click any item below to dispatch the <code>open-customize-modal</code> event with real data modeled from the Easy Essen database schema.</p>
+
+        <div class="test-buttons-grid">
+          <button type="button" class="test-btn" id="btn-trigger-item-1">
+            <span class="test-btn-title">🍛 Pad Kra Pao Gai</span>
+            <span class="test-btn-desc">Base ฿65.00 &bull; Required Size &amp; Spice, Multi Toppings</span>
+          </button>
+
+          <button type="button" class="test-btn" id="btn-trigger-item-4">
+            <span class="test-btn-title">🍜 Pad Thai Kung Sod</span>
+            <span class="test-btn-desc">Base ฿80.00 &bull; Required Size, Optional Spice &amp; Condiments</span>
+          </button>
+
+          <button type="button" class="test-btn" id="btn-trigger-item-10">
+            <span class="test-btn-title">🧋 Cha Yen (Thai Iced Tea)</span>
+            <span class="test-btn-desc">Base ฿35.00 &bull; Required Sweetness, Multi Toppings</span>
+          </button>
+
+          <button type="button" class="test-btn" id="btn-trigger-soldout-item">
+            <span class="test-btn-title">🍲 Green Curry (Sold Out)</span>
+            <span class="test-btn-desc">Base ฿85.00 &bull; Item Sold Out Check</span>
+          </button>
+
+          <button type="button" class="test-btn" id="btn-trigger-soldout-opt">
+            <span class="test-btn-title">⚠️ Unavailable Option Item</span>
+            <span class="test-btn-desc">Contains a sold-out topping to test disabled options</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Automated Test Results Section -->
+      <section class="test-card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2>Automated Verification Matrix (11 Criteria)</h2>
+          <span id="test-summary-badge" class="currency-badge">Ready to run</span>
+        </div>
+        <table class="test-results-table">
+          <thead>
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th>Requirement Description</th>
+              <th style="width: 100px;">Status</th>
+              <th>Observed Evidence</th>
+            </tr>
+          </thead>
+          <tbody id="test-matrix-body">
+            <tr><td colspan="4" style="text-align: center; color: #64748b;">Click "Run Automated Test Suite" above to run verification.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Event Inspector Panel -->
+      <section class="test-card">
+        <h2>Live Event Inspector</h2>
+        <p class="text-muted">Listens for both <code>open-customize-modal</code> and <code>add-to-cart</code> events dispatched on <code>window</code>.</p>
+        <div id="event-log-panel" class="log-panel">// Event log initialized. Waiting for events...</div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ========================================================
+       US-02 MODAL CONTAINER (Exactly matching index.php structure)
+       ======================================================== -->
+  <div id="customization-modal-overlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal-container" role="dialog" aria-labelledby="customization-modal-title">
+      <div class="placeholder-section" style="margin-bottom: 0;">
+        <div class="placeholder-header">
+          <h3 class="placeholder-title" id="customization-modal-title">
+            <span>⚙️</span> Customize Food Item
+          </h3>
+          <span class="placeholder-tag tag-us02">US-02: Member 2</span>
+        </div>
+
+        <div class="placeholder-notice">
+          <span class="placeholder-icon">🌶️</span>
+          <p><strong>Customization Modal Placeholder</strong></p>
+          <p>Dynamic customization options dialog.</p>
+        </div>
+
+        <div id="customization-content" style="display: none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Scripts -->
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/customize.js"></script>
+
+  <!-- Test Fixtures & Automated Test Runner -->
+  <script>
+    // Sample Test Data modeled directly after schema.sql
+    const TEST_FOOD_ITEMS = {
+      padKraPao: {
+        id: 1,
+        name: 'Pad Kra Pao Gai (ผัดกะเพราไก่)',
+        description: 'Classic spicy stir-fried minced chicken with holy basil, garlic, and fresh chilies served with fragrant Jasmine rice.',
+        price: '65.00',
+        image_url: '../assets/img/pad-kra-pao.jpg',
+        is_available: true,
+        customization_groups: [
+          {
+            id: 1,
+            food_item_id: 1,
+            name: 'Portion Size',
+            selection_type: 'single',
+            is_required: true,
+            min_selection: 1,
+            max_selection: 1,
+            options: [
+              { id: 1, group_id: 1, name: 'Regular Size (ขนาดปกติ)', price: '0.00', is_available: true },
+              { id: 2, group_id: 1, name: 'Special / Large Size (พิเศษ +฿15)', price: '15.00', is_available: true },
+              { id: 3, group_id: 1, name: 'Jumbo Size (จัมโบ้ +฿25)', price: '25.00', is_available: true }
+            ]
+          },
+          {
+            id: 2,
+            food_item_id: 1,
+            name: 'Spice Level',
+            selection_type: 'single',
+            is_required: true,
+            min_selection: 1,
+            max_selection: 1,
+            options: [
+              { id: 4, group_id: 2, name: 'Non-Spicy (ไม่เผ็ด)', price: '0.00', is_available: true },
+              { id: 5, group_id: 2, name: 'Mild (เผ็ดน้อย)', price: '0.00', is_available: true },
+              { id: 6, group_id: 2, name: 'Medium (เผ็ดปานกลาง)', price: '0.00', is_available: true },
+              { id: 7, group_id: 2, name: 'Thai Spicy (เผ็ดมาก)', price: '0.00', is_available: true }
+            ]
+          },
+          {
+            id: 3,
+            food_item_id: 1,
+            name: 'Add-on Toppings',
+            selection_type: 'multiple',
+            is_required: false,
+            min_selection: 0,
+            max_selection: 4,
+            options: [
+              { id: 8, group_id: 3, name: 'Fried Egg / Kai Dao (ไข่ดาว +฿10)', price: '10.00', is_available: true },
+              { id: 9, group_id: 3, name: 'Crispy Omelette / Kai Jeaw (ไข่เจียว +฿15)', price: '15.00', is_available: true },
+              { id: 10, group_id: 3, name: 'Extra Jasmine Rice (ข้าวสวยเพิ่ม +฿10)', price: '10.00', is_available: true },
+              { id: 11, group_id: 3, name: 'Crispy Chicken Skin (หนังไก่กรอบ +฿20)', price: '20.00', is_available: true }
+            ]
+          }
+        ]
+      },
+
+      padThai: {
+        id: 4,
+        name: 'Pad Thai Kung Sod (ผัดไทยกุ้งสด)',
+        description: 'Traditional stir-fried rice noodles with succulent fresh prawns, tofu, bean sprouts, crushed peanuts, and tamarind sauce.',
+        price: '80.00',
+        image_url: '../assets/img/pad-thai.jpg',
+        is_available: true,
+        customization_groups: [
+          {
+            id: 4,
+            food_item_id: 4,
+            name: 'Portion Size',
+            selection_type: 'single',
+            is_required: true,
+            min_selection: 1,
+            max_selection: 1,
+            options: [
+              { id: 12, group_id: 4, name: 'Regular (ปกติ)', price: '0.00', is_available: true },
+              { id: 13, group_id: 4, name: 'Extra Prawns (เพิ่มกุ้งพิเศษ +฿30)', price: '30.00', is_available: true }
+            ]
+          },
+          {
+            id: 5,
+            food_item_id: 4,
+            name: 'Spiciness Preference',
+            selection_type: 'single',
+            is_required: false,
+            min_selection: 0,
+            max_selection: 1,
+            options: [
+              { id: 14, group_id: 5, name: 'No Chili (ไม่ใส่พริก)', price: '0.00', is_available: true },
+              { id: 15, group_id: 5, name: 'Spicy (ใส่พริกป่น)', price: '0.00', is_available: true }
+            ]
+          },
+          {
+            id: 6,
+            food_item_id: 4,
+            name: 'Extra Condiments',
+            selection_type: 'multiple',
+            is_required: false,
+            min_selection: 0,
+            max_selection: 2,
+            options: [
+              { id: 16, group_id: 6, name: 'Extra Peanuts (ถั่วลิสงเพิ่ม +฿5)', price: '5.00', is_available: true },
+              { id: 17, group_id: 6, name: 'Extra Fresh Lime (มะนาวเพิ่ม +฿5)', price: '5.00', is_available: true }
+            ]
+          }
+        ]
+      },
+
+      chaYen: {
+        id: 10,
+        name: 'Cha Yen - Thai Iced Tea (ชาเย็น)',
+        description: 'Authentic brewed Thai black tea blended with condensed milk and evaporated milk over crushed ice.',
+        price: '35.00',
+        image_url: '../assets/img/cha-yen.jpg',
+        is_available: true,
+        customization_groups: [
+          {
+            id: 7,
+            food_item_id: 10,
+            name: 'Sweetness Level',
+            selection_type: 'single',
+            is_required: true,
+            min_selection: 1,
+            max_selection: 1,
+            options: [
+              { id: 18, group_id: 7, name: '0% No Sugar (ไม่หวาน)', price: '0.00', is_available: true },
+              { id: 19, group_id: 7, name: '25% Slightly Sweet (หวานน้อยมาก)', price: '0.00', is_available: true },
+              { id: 20, group_id: 7, name: '50% Less Sweet (หวานน้อย)', price: '0.00', is_available: true },
+              { id: 21, group_id: 7, name: '100% Standard Sweet (หวานปกติ)', price: '0.00', is_available: true }
+            ]
+          },
+          {
+            id: 8,
+            food_item_id: 10,
+            name: 'Drink Toppings',
+            selection_type: 'multiple',
+            is_required: false,
+            min_selection: 0,
+            max_selection: 3,
+            options: [
+              { id: 22, group_id: 8, name: 'Brown Sugar Boba (ไข่มุกบราวน์ชูการ์ +฿10)', price: '10.00', is_available: true },
+              { id: 23, group_id: 8, name: 'Grass Jelly (เฉาก๊วย +฿10)', price: '10.00', is_available: true },
+              { id: 24, group_id: 8, name: 'Egg Pudding (พุดดิ้งไข่ +฿15)', price: '15.00', is_available: true }
+            ]
+          }
+        ]
+      },
+
+      soldOutItem: {
+        id: 3,
+        name: 'Green Curry Chicken (แกงเขียวหวานไก่)',
+        description: 'Fragrant Thai green curry with tender chicken slices, Thai eggplants, sweet basil, and coconut milk.',
+        price: '85.00',
+        image_url: '../assets/img/green-curry.jpg',
+        is_available: false,
+        customization_groups: []
+      },
+
+      unavailableOptionItem: {
+        id: 20,
+        name: 'Special Bowl with Sold-out Topping',
+        description: 'Item featuring some ingredients that are out of stock to test disabled options.',
+        price: '50.00',
+        is_available: true,
+        customization_groups: [
+          {
+            id: 99,
+            food_item_id: 20,
+            name: 'Proteins',
+            selection_type: 'single',
+            is_required: true,
+            min_selection: 1,
+            max_selection: 1,
+            options: [
+              { id: 901, group_id: 99, name: 'Pork Slices', price: '0.00', is_available: true },
+              { id: 902, group_id: 99, name: 'Kobe Beef (Sold Out)', price: '50.00', is_available: false }
+            ]
+          }
+        ]
+      }
+    };
+
+    // Logger
+    const logPanel = document.getElementById('event-log-panel');
+    function logEvent(title, detail) {
+      const time = new Date().toLocaleTimeString();
+      const entry = `[${time}] EVENT: ${title}\n${JSON.stringify(detail, null, 2)}\n\n`;
+      logPanel.textContent = entry + logPanel.textContent;
+    }
+
+    // Event Listeners for Logger
+    window.addEventListener('open-customize-modal', (e) => {
+      logEvent('open-customize-modal', e.detail);
+    });
+
+    window.addEventListener('add-to-cart', (e) => {
+      logEvent('add-to-cart', e.detail);
+    });
+
+    // Button Triggers
+    const triggerItem = (item) => {
+      window.dispatchEvent(new CustomEvent('open-customize-modal', {
+        detail: {
+          ...item,
+          foodItem: item,
+          customizationGroups: item.customization_groups
+        }
+      }));
+    };
+
+    document.getElementById('btn-trigger-item-1').addEventListener('click', () => triggerItem(TEST_FOOD_ITEMS.padKraPao));
+    document.getElementById('btn-trigger-item-4').addEventListener('click', () => triggerItem(TEST_FOOD_ITEMS.padThai));
+    document.getElementById('btn-trigger-item-10').addEventListener('click', () => triggerItem(TEST_FOOD_ITEMS.chaYen));
+    document.getElementById('btn-trigger-soldout-item').addEventListener('click', () => triggerItem(TEST_FOOD_ITEMS.soldOutItem));
+    document.getElementById('btn-trigger-soldout-opt').addEventListener('click', () => triggerItem(TEST_FOOD_ITEMS.unavailableOptionItem));
+
+    // Automated Test Suite Implementation
+    async function runAutomatedTests() {
+      const results = [];
+      const overlay = document.getElementById('customization-modal-overlay');
+      const content = document.getElementById('customization-content');
+
+      const assert = (id, description, passed, evidence) => {
+        results.push({ id, description, passed, evidence });
+      };
+
+      // Test 1: The customization modal opens correctly
+      triggerItem(TEST_FOOD_ITEMS.padKraPao);
+      await new Promise(r => setTimeout(r, 120));
+      const isOpen = overlay.classList.contains('is-active') && overlay.style.display === 'flex';
+      assert(1, 'The customization modal opens correctly', isOpen, `Overlay display: ${overlay.style.display}, classList: ${overlay.className}`);
+
+      // Test 2: Food information displays correctly
+      const nameEl = content.querySelector('.customize-food-name');
+      const descEl = content.querySelector('.customize-food-desc');
+      const priceBadge = content.querySelector('.customize-food-price-badge');
+      const foodInfoOk = nameEl && nameEl.textContent.includes('Pad Kra Pao') &&
+                         descEl && descEl.textContent.includes('spicy') &&
+                         priceBadge && priceBadge.textContent.includes('65.00');
+      assert(2, 'Food information displays correctly', Boolean(foodInfoOk), `Name: "${nameEl?.textContent}", Badge: "${priceBadge?.textContent}"`);
+
+      // Test 3: Radio buttons allow one selection per group
+      // Group 1 (Portion Size) has options 1 (Regular ฿0) and 2 (Special ฿15)
+      window.EasyEssen.customization.selectOption(1, 1, true);
+      const state1 = window.EasyEssen.customization.getState();
+      window.EasyEssen.customization.selectOption(1, 2, true);
+      const state2 = window.EasyEssen.customization.getState();
+      const radioOk = !state2.selectedOptionIds.includes(1) && state2.selectedOptionIds.includes(2);
+      assert(3, 'Radio buttons allow one selection per group', radioOk, `Selected options after switching: [${state2.selectedOptionIds.join(', ')}]`);
+
+      // Test 4: Checkboxes allow multiple selections within limits
+      // Group 3 (Add-ons, max 4): select option 8 (Fried Egg ฿10) and option 9 (Omelette ฿15)
+      window.EasyEssen.customization.selectOption(3, 8, true);
+      window.EasyEssen.customization.selectOption(3, 9, true);
+      const state3 = window.EasyEssen.customization.getState();
+      const multiOk = state3.selectedOptionIds.includes(8) && state3.selectedOptionIds.includes(9);
+      assert(4, 'Checkboxes allow multiple selections within limits', multiOk, `Multi-selected options: [${state3.selectedOptionIds.join(', ')}]`);
+
+      // Test 5: Required selections are validated
+      // Deselect Group 2 (Spice level is required and has not been selected yet)
+      const validCheck1 = window.EasyEssen.customization.validate();
+      const requiredOk = validCheck1.valid === false && validCheck1.errors.some(e => e.includes('Spice Level'));
+      assert(5, 'Required selections are validated', requiredOk, `Validation errors: ${JSON.stringify(validCheck1.errors)}`);
+
+      // Now satisfy required Spice Level (Option 6: Medium ฿0)
+      window.EasyEssen.customization.selectOption(2, 6, true);
+      const validCheck2 = window.EasyEssen.customization.validate();
+
+      // Test 6: Unavailable options cannot be selected
+      triggerItem(TEST_FOOD_ITEMS.unavailableOptionItem);
+      await new Promise(r => setTimeout(r, 120));
+      const disabledInput = content.querySelector('input[data-option-id="902"]');
+      const unavailableOk = disabledInput && disabledInput.disabled === true;
+      assert(6, 'Unavailable options cannot be selected', Boolean(unavailableOk), `Option 902 disabled attribute: ${disabledInput?.disabled}`);
+
+      // Re-open Pad Kra Pao for remaining tests
+      triggerItem(TEST_FOOD_ITEMS.padKraPao);
+      await new Promise(r => setTimeout(r, 120));
+
+      // Satisfy all required and desired selections:
+      // Group 1 (Portion Size - Required): Option 2 (Special / Large +฿15.00)
+      // Group 2 (Spice Level - Required): Option 6 (Medium +฿0.00)
+      // Group 3 (Add-ons - Optional): Option 8 (Fried Egg +฿10.00)
+      window.EasyEssen.customization.selectOption(1, 2, true);
+      window.EasyEssen.customization.selectOption(2, 6, true);
+      window.EasyEssen.customization.selectOption(3, 8, true);
+
+      // Verify required selections are fully satisfied
+      const readyCheck = window.EasyEssen.customization.validate();
+      if (!readyCheck.valid) {
+        console.warn("Pre-cart validation failed:", readyCheck.errors);
+      }
+
+      // Test 7: Quantity controls work correctly
+      // Change quantity to 3 via setQuantity
+      window.EasyEssen.customization.setQuantity(3);
+      const qtyState = window.EasyEssen.customization.getState();
+      const minusBtn = content.querySelector('#customize-qty-minus');
+      const plusBtn = content.querySelector('#customize-qty-plus');
+      const qtyInput = content.querySelector('#customize-qty-input');
+      const qtyOk = qtyState.quantity === 3 && Number(qtyInput.value) === 3 && !minusBtn.disabled && !plusBtn.disabled;
+      assert(7, 'Quantity controls work correctly', qtyOk, `Quantity: ${qtyState.quantity}, Input value: ${qtyInput?.value}`);
+
+      // Test 8: Prices update accurately
+      // Base ฿65.00 + Large (฿15.00) + Fried Egg (฿10.00) = Unit Price ฿90.00.
+      // Subtotal for 3 items = ฿90.00 × 3 = ฿270.00.
+      const freshState = window.EasyEssen.customization.getState();
+      const pricing = freshState.pricing;
+      const subtotalEl = content.querySelector('#customize-subtotal-price');
+      const unitPriceEl = content.querySelector('#customize-unit-price');
+      const priceOk = pricing.unitPrice === 90.00 &&
+                      pricing.subtotal === 270.00 &&
+                      subtotalEl && subtotalEl.textContent.includes('270.00') &&
+                      unitPriceEl && unitPriceEl.textContent.includes('90.00');
+      assert(8, 'Prices update accurately', Boolean(priceOk), `Unit: ${pricing.unitPrice} (DOM: ${unitPriceEl?.textContent}), Subtotal: ${pricing.subtotal} (DOM: ${subtotalEl?.textContent})`);
+
+      // Test 9: Add to Cart dispatches the correct event data
+      let caughtCartEvent = null;
+      const cartListener = (e) => { caughtCartEvent = e.detail; };
+      window.addEventListener('add-to-cart', cartListener, { once: true });
+
+      const addBtn = content.querySelector('#customize-add-cart-btn');
+      addBtn.click();
+      await new Promise(r => setTimeout(r, 120));
+
+      const cartOk = caughtCartEvent &&
+                     Number(caughtCartEvent.food_item_id) === 1 &&
+                     Number(caughtCartEvent.base_price) === 65 &&
+                     Number(caughtCartEvent.quantity) === 3 &&
+                     Number(caughtCartEvent.unit_price) === 90 &&
+                     Number(caughtCartEvent.subtotal) === 270 &&
+                     Array.isArray(caughtCartEvent.selected_customization_ids) &&
+                     caughtCartEvent.selected_customization_ids.includes(2) &&
+                     caughtCartEvent.selected_customization_ids.includes(6) &&
+                     caughtCartEvent.selected_customization_ids.includes(8);
+      assert(9, 'Add to Cart dispatches the correct event data', Boolean(cartOk), `Dispatched payload: ${JSON.stringify(caughtCartEvent)}`);
+
+      // Test 10: The modal closes correctly
+      const isClosed = overlay.style.display === 'none' && !overlay.classList.contains('is-active');
+      assert(10, 'The modal closes correctly', isClosed, `Modal display: ${overlay.style.display}, classList: ${overlay.className}`);
+
+      // Test 11: The implementation does not break existing shared functionality
+      const sharedOk = typeof window.EasyEssen.currency.format === 'function' &&
+                       window.EasyEssen.currency.format(100) === '฿100.00';
+      assert(11, 'The implementation does not break existing shared functionality', sharedOk, `EasyEssen.currency.format(100) => ${window.EasyEssen.currency.format(100)}`);
+
+      // Render Matrix Table
+      const tbody = document.getElementById('test-matrix-body');
+      tbody.innerHTML = '';
+      let allPassed = true;
+
+      results.forEach((res) => {
+        if (!res.passed) allPassed = false;
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${res.id}</td>
+          <td>${res.description}</td>
+          <td class="${res.passed ? 'status-pass' : 'status-fail'}">${res.passed ? '✓ PASS' : '✗ FAIL'}</td>
+          <td><code>${escapeHtml(res.evidence)}</code></td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      const badge = document.getElementById('test-summary-badge');
+      if (allPassed) {
+        badge.textContent = '11 / 11 Tests Passed';
+        badge.style.backgroundColor = '#e8f5e9';
+        badge.style.color = '#1b5e20';
+      } else {
+        badge.textContent = 'Tests Failed';
+        badge.style.backgroundColor = '#ffebee';
+        badge.style.color = '#c62828';
+      }
+
+      console.log('Automated Test Suite Completed:', results);
+      return results;
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return String(str || '');
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    document.getElementById('run-automated-tests-btn').addEventListener('click', runAutomatedTests);
+
+    // Auto-run if URL query contains ?autorun=1
+    if (window.location.search.includes('autorun=1')) {
+      window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(runAutomatedTests, 300);
+      });
+    }
+  </script>
+</body>
+</html>
