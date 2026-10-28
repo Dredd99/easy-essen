@@ -683,6 +683,9 @@
             notes: notes
           };
 
+          // Order successfully completed
+          this.isSubmitting = false;
+
           // Clear cart only on confirmed success
           this.clearCart();
 
