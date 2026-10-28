@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Easy Essen - US-03 Standalone Simulation & Test Suite</title>
+  
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/cart.css">
+
+  <style>
+    .simulator-wrapper {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .simulator-banner {
+      background: linear-gradient(135deg, #e65100, #bf360c);
+      color: #ffffff;
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .simulator-banner h1 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .simulator-banner p {
+      font-size: 0.95rem;
+      opacity: 0.95;
+    }
+
+    .simulator-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 992px) {
+      .simulator-grid {
+        grid-template-columns: 1.1fr 1fr;
+      }
+    }
+
+    .sim-panel {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sim-panel h2 {
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    .preset-buttons-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 600px) {
+      .preset-buttons-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .sim-btn {
+      text-align: left;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-dark);
+      background: #ffffff;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sim-btn:hover {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+    }
+
+    .sim-btn-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .sim-btn-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .sim-btn-danger {
+      border-color: #ef9a9a;
+      background-color: #ffebee;
+    }
+
+    .sim-btn-danger:hover {
+      background-color: #ffcdd2;
+      border-color: #e57373;
+    }
+
+    .sim-btn-warning {
+      border-color: #ffe082;
+      background-color: #fffde7;
+    }
+
+    .sim-btn-warning:hover {
+      background-color: #fff9c4;
+      border-color: #ffd54f;
+    }
+
+    .custom-dispatch-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-surface);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sim-input {
+      padding: 8px 10px;
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    .sim-action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .log-box {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      font-family: 'Consolas', monospace;
+      font-size: 0.8rem;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .log-entry {
+      margin-bottom: 4px;
+      border-bottom: 1px solid #333;
+      padding-bottom: 2px;
+    }
+    .log-entry.info { color: #81d4fa; }
+    .log-entry.success { color: #a5d6a7; }
+    .log-entry.error { color: #ef9a9a; }
+  </style>
+</head>
+<body>
+
+  <!-- Mock Header with Cart Trigger -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../index.php" class="brand">
+        <span class="brand-icon">🍲</span>
+        <div class="brand-text">
+          <h1>Easy Essen</h1>
+          <span class="brand-tagline">US-03 Standalone Simulator</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <a href="../index.php" class="btn btn-outline" style="font-size: 0.85rem; padding: 6px 12px;">← Back to App</a>
+        <button id="cart-toggle-btn" class="cart-button-trigger" type="button" aria-label="View Shopping Cart">
+          <span>🛒 Cart</span>
+          <span class="cart-counter" id="cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="simulator-wrapper">
+
+    <div class="simulator-banner">
+      <h1>🧪 US-02 Event Simulator & US-03 Standalone Tester</h1>
+      <p>Simulate <code>add-to-cart</code> events dispatched by US-02 without requiring US-02 code. Test item combination, quantity manipulation, cart persistence, Thai phone validation, and real MySQL backend order placement.</p>
+    </div>
+
+    <div class="simulator-grid">
+
+      <!-- LEFT COLUMN: US-02 DISPATCH CONTROLS & EVENT LOGS -->
+      <div>
+
+        <div class="sim-panel">
+          <h2><span>🚀</span> Simulate US-02 "Add to Cart" Events</h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+            Click below to fire real <code>CustomEvent('add-to-cart')</code> payloads into the window.
+          </p>
+
+          <div class="preset-buttons-grid">
+            <!-- Preset 1: Standard Pad Kra Pao -->
+            <button type="button" class="sim-btn" id="btn-sim-item1">
+              <span class="sim-btn-title">🍗 Pad Kra Pao Gai (Regular)</span>
+              <span class="sim-btn-desc">ID: 1 • Reg (฿0) + Mild (฿0) + Fried Egg (฿10) = ฿75.00</span>
+            </button>
+
+            <!-- Preset 2: Same Item (Combination Test) -->
+            <button type="button" class="sim-btn" id="btn-sim-item1-dup">
+              <span class="sim-btn-title">➕ Pad Kra Pao Gai (Identical)</span>
+              <span class="sim-btn-desc">Same ID & Options -> Tests combining quantity!</span>
+            </button>
+
+            <!-- Preset 3: Pad Kra Pao with DIFFERENT customizations -->
+            <button type="button" class="sim-btn" id="btn-sim-item1-diff">
+              <span class="sim-btn-title">🌶️ Pad Kra Pao (Different Opts)</span>
+              <span class="sim-btn-desc">Large (฿15) + Thai Spicy + Omelette (฿15) = ฿95.00</span>
+            </button>
+
+            <!-- Preset 4: Pad Thai -->
+            <button type="button" class="sim-btn" id="btn-sim-item4">
+              <span class="sim-btn-title">🍜 Pad Thai Kung Sod</span>
+              <span class="sim-btn-desc">ID: 4 • Regular + Spicy + Lime (฿5) = ฿85.00</span>
+            </button>
+
+            <!-- Preset 5: Cha Yen -->
+            <button type="button" class="sim-btn" id="btn-sim-item10">
+              <span class="sim-btn-title">🧋 Cha Yen (Thai Iced Tea)</span>
+              <span class="sim-btn-desc">ID: 10 • 50% Sweet + Brown Boba (฿10) = ฿45.00</span>
+            </button>
+
+            <!-- Preset 6: Manipulated Price Test -->
+            <button type="button" class="sim-btn sim-btn-warning" id="btn-sim-tamper">
+              <span class="sim-btn-title">⚠️ Tampered Price Attack</span>
+              <span class="sim-btn-desc">Client claims ฿1.00 • Server must recalculate to ฿75.00!</span>
+            </button>
+
+            <!-- Preset 7: Unavailable Item Test -->
+            <button type="button" class="sim-btn sim-btn-danger" id="btn-sim-unavailable">
+              <span class="sim-btn-title">🚫 Sold-out Item (Green Curry)</span>
+              <span class="sim-btn-desc">ID: 3 (is_available = 0) • Server must reject!</span>
+            </button>
+
+            <!-- Preset 8: Invalid Option ID -->
+            <button type="button" class="sim-btn sim-btn-danger" id="btn-sim-invalid-opt">
+              <span class="sim-btn-title">❌ Foreign Customization Option</span>
+              <span class="sim-btn-desc">Pad Kra Pao with Cha Yen's Boba option (22) • Must reject!</span>
+            </button>
+          </div>
+
+          <!-- Custom Dispatcher Form -->
+          <details style="margin-bottom: 16px;">
+            <summary style="font-weight: 700; cursor: pointer; color: var(--primary);">🛠️ Custom Event Builder</summary>
+            <div class="custom-dispatch-form" style="margin-top: 10px;">
+              <div class="form-row-2">
+                <div>
+                  <label style="font-size: 0.75rem; font-weight: 600;">Food Item ID</label>
+                  <input type="number" id="cust-food-id" class="sim-input" value="1" min="1">
+                </div>
+                <div>
+                  <label style="font-size: 0.75rem; font-weight: 600;">Quantity</label>
+                  <input type="number" id="cust-quantity" class="sim-input" value="1" min="1" max="99">
+                </div>
+              </div>
+              <div>
+                <label style="font-size: 0.75rem; font-weight: 600;">Food Name</label>
+                <input type="text" id="cust-name" class="sim-input" value="Pad Kra Pao Gai">
+              </div>
+              <div class="form-row-2">
+                <div>
+                  <label style="font-size: 0.75rem; font-weight: 600;">Base Price (฿)</label>
+                  <input type="number" id="cust-base-price" class="sim-input" value="65.00" step="0.5">
+                </div>
+                <div>
+                  <label style="font-size: 0.75rem; font-weight: 600;">Unit Price (฿)</label>
+                  <input type="number" id="cust-unit-price" class="sim-input" value="75.00" step="0.5">
+                </div>
+              </div>
+              <div>
+                <label style="font-size: 0.75rem; font-weight: 600;">Option IDs (comma-separated)</label>
+                <input type="text" id="cust-option-ids" class="sim-input" value="1, 4, 8" placeholder="e.g. 1, 4, 8">
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-dispatch-custom" style="padding: 8px 12px; font-size: 0.85rem;">
+                Dispatch Custom Event
+              </button>
+            </div>
+          </details>
+
+          <!-- Utilities -->
+          <div class="sim-action-row">
+            <button type="button" class="btn btn-outline" id="btn-prefill-customer" style="font-size: 0.8rem; padding: 6px 10px;">
+              📝 Auto-Fill Valid Thai Customer
+            </button>
+            <button type="button" class="btn btn-outline" id="btn-inspect-storage" style="font-size: 0.8rem; padding: 6px 10px;">
+              🔍 Inspect localStorage
+            </button>
+            <button type="button" class="btn btn-outline" id="btn-clear-logs" style="font-size: 0.8rem; padding: 6px 10px;">
+              🧹 Clear Log
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulation Logs -->
+        <div class="sim-panel" style="margin-top: 20px;">
+          <h2><span>📜</span> Simulation & Event Log</h2>
+          <div id="sim-log-box" class="log-box">Ready. Click any preset button above to dispatch an add-to-cart event.</div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: LIVE CART & CHECKOUT UI -->
+      <div>
+
+        <!-- US-03 Shopping Cart Container -->
+        <section id="shopping-cart-section" class="placeholder-section">
+          <div class="placeholder-header">
+            <h3 class="placeholder-title">
+              <span>🛒</span> Your Cart
+            </h3>
+            <span class="placeholder-tag tag-us03">US-03 Live Interface</span>
+          </div>
+
+          <div class="placeholder-notice" id="shopping-cart-placeholder">
+            <span class="placeholder-icon">🛍️</span>
+            <p><strong>Shopping Cart Module Placeholder</strong></p>
+            <p>Your cart is currently empty.</p>
+          </div>
+
+          <div id="cart-items-container" style="display: none;"></div>
+        </section>
+
+        <!-- US-03 Checkout Section Container -->
+        <section id="checkout-section" class="placeholder-section">
+          <div class="placeholder-header">
+            <h3 class="placeholder-title">
+              <span>📦</span> Checkout & Delivery
+            </h3>
+            <span class="placeholder-tag tag-us03">US-03 Live Interface</span>
+          </div>
+
+          <div class="placeholder-notice" id="checkout-placeholder">
+            <span class="placeholder-icon">📝</span>
+            <p><strong>Checkout Module Placeholder</strong></p>
+            <p>Customer details form and order placement will appear here.</p>
+          </div>
+
+          <div id="checkout-form-container" style="display: none;"></div>
+        </section>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Shared main.js & cart.js -->
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/cart.js"></script>
+
+  <!-- Simulator Scripts -->
+  <script>
+    const logBox = document.getElementById('sim-log-box');
+
+    function log(msg, type = 'info') {
+      const time = new Date().toLocaleTimeString();
+      const div = document.createElement('div');
+      div.className = `log-entry ${type}`;
+      div.textContent = `[${time}] ${msg}`;
+      logBox.appendChild(div);
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function dispatchAddToCart(detail) {
+      log(`Dispatching 'add-to-cart': food_item_id=${detail.food_item_id}, name="${detail.name}", unit_price=฿${detail.unit_price}, opts=[${detail.selected_customization_ids.join(', ')}]`, 'info');
+      window.dispatchEvent(new CustomEvent('add-to-cart', { detail }));
+    }
+
+    // 1. Preset 1: Standard Pad Kra Pao
+    document.getElementById('btn-sim-item1').addEventListener('click', () => {
+      dispatchAddToCart({
+        food_item_id: 1,
+        name: 'Pad Kra Pao Gai',
+        base_price: 65,
+        quantity: 1,
+        selected_customization_ids: [1, 4, 8],
+        unit_price: 75,
+        subtotal: 75,
+        customization_labels: ['Regular Size', 'Non-Spicy', 'Fried Egg (+฿10)']
+      });
+    });
+
+    // 2. Preset 2: Identical Item (Duplicate)
+    document.getElementById('btn-sim-item1-dup').addEventListener('click', () => {
+      dispatchAddToCart({
+        food_item_id: 1,
+        name: 'Pad Kra Pao Gai',
+        base_price: 65,
+        quantity: 1,
+        selected_customization_ids: [1, 4, 8],
+        unit_price: 75,
+        subtotal: 75,
+        customization_labels: ['Regular Size', 'Non-Spicy', 'Fried Egg (+฿10)']
+      });
+    });
+
+    // 3. Preset 3: Pad Kra Pao Different Customizations
+    document.getElementById('btn-sim-item1-diff').addEventListener('click', () => {
+      dispatchAddToCart({
+        food_item_id: 1,
+        name: 'Pad Kra Pao Gai',
+        base_price: 65,
+        quantity: 1,
+        selected_customization_ids: [2, 7, 9],
+        unit_price: 95,
+        subtotal: 95,
+        customization_labels: ['Special/Large (+฿15)', 'Thai Spicy', 'Crispy Omelette (+฿15)']
+      });
+    });
+
+    // 4. Preset 4: Pad Thai
+    document.getElementById('btn-sim-item4').addEventListener('click', () => {
+      dispatchAddToCart({
+        food_item_id: 4,
+        name: 'Pad Thai Kung Sod',
+        base_price: 80,
+        quantity: 1,
+        selected_customization_ids: [12, 15, 17],
+        unit_price: 85,
+        subtotal: 85,
+        customization_labels: ['Regular', 'Spicy', 'Extra Lime (+฿5)']
+      });
+    });
+
+    // 5. Preset 5: Cha Yen
+    document.getElementById('btn-sim-item10').addEventListener('click', () => {
+      dispatchAddToCart({
+        food_item_id: 10,
+        name: 'Cha Yen - Thai Iced Tea',
+        base_price: 35,
+        quantity: 1,
+        selected_customization_ids: [20, 22],
+        unit_price: 45,
+        subtotal: 45,
+        customization_labels: ['50% Less Sweet', 'Brown Sugar Boba (+฿10)']
+      });
+    });
+
+    // 6. Preset 6: Manipulated Price
+    document.getElementById('btn-sim-tamper').addEventListener('click', () => {
+      log('Simulating price tampering attack: sending unit_price=1.00 (Food 1, opts 1, 4, 8)', 'error');
+      dispatchAddToCart({
+        food_item_id: 1,
+        name: 'Pad Kra Pao Gai (Price Tampered)',
+        base_price: 1.00,
+        quantity: 1,
+        selected_customization_ids: [1, 4, 8],
+        unit_price: 1.00,
+        subtotal: 1.00,
+        customization_labels: ['Regular', 'Non-Spicy', 'Fried Egg']
+      });
+    });
+
+    // 7. Preset 7: Unavailable Item (Green Curry ID 3)
+    document.getElementById('btn-sim-unavailable').addEventListener('click', () => {
+      log('Simulating unavailable item: Green Curry Chicken (is_available=0 in DB)', 'error');
+      dispatchAddToCart({
+        food_item_id: 3,
+        name: 'Green Curry Chicken (Unavailable in DB)',
+        base_price: 85,
+        quantity: 1,
+        selected_customization_ids: [],
+        unit_price: 85,
+        subtotal: 85
+      });
+    });
+
+    // 8. Preset 8: Foreign option (Option 22 is for Cha Yen, but assigned to Food 1)
+    document.getElementById('btn-sim-invalid-opt').addEventListener('click', () => {
+      log('Simulating foreign option: Option 22 (Boba) attached to Pad Kra Pao (Food 1)', 'error');
+      dispatchAddToCart({
+        food_item_id: 1,
+        name: 'Pad Kra Pao Gai (Illegal Boba Option)',
+        base_price: 65,
+        quantity: 1,
+        selected_customization_ids: [1, 4, 22],
+        unit_price: 75,
+        subtotal: 75
+      });
+    });
+
+    // Custom Dispatch Form
+    document.getElementById('btn-dispatch-custom').addEventListener('click', () => {
+      const foodId = parseInt(document.getElementById('cust-food-id').value, 10);
+      const name = document.getElementById('cust-name').value.trim();
+      const qty = parseInt(document.getElementById('cust-quantity').value, 10);
+      const basePrice = parseFloat(document.getElementById('cust-base-price').value);
+      const unitPrice = parseFloat(document.getElementById('cust-unit-price').value);
+      const optStr = document.getElementById('cust-option-ids').value;
+      const opts = optStr.split(',')
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => !isNaN(n) && n > 0);
+
+      dispatchAddToCart({
+        food_item_id: foodId,
+        name: name,
+        base_price: basePrice,
+        quantity: qty,
+        selected_customization_ids: opts,
+        unit_price: unitPrice,
+        subtotal: unitPrice * qty
+      });
+    });
+
+    // Auto-fill valid Thai customer details
+    document.getElementById('btn-prefill-customer').addEventListener('click', () => {
+      const nameInput = document.getElementById('customer_name');
+      const phoneInput = document.getElementById('customer_phone');
+      const addressInput = document.getElementById('customer_address');
+      const notesInput = document.getElementById('order_notes');
+
+      if (nameInput) nameInput.value = 'Somchai Prasert';
+      if (phoneInput) phoneInput.value = '081-234-5678';
+      if (addressInput) addressInput.value = '45/2 Sukhumvit Soi 21, Asok, Bangkok 10110';
+      if (notesInput) notesInput.value = 'Please do not include plastic utensils.';
+      log('Pre-filled form with sample customer info: Somchai Prasert (081-234-5678)', 'success');
+    });
+
+    // Inspect localStorage
+    document.getElementById('btn-inspect-storage').addEventListener('click', () => {
+      const stored = localStorage.getItem('easy_essen_cart');
+      log(`Current localStorage['easy_essen_cart']: \n${stored || '(empty)'}`, 'info');
+    });
+
+    // Clear Log
+    document.getElementById('btn-clear-logs').addEventListener('click', () => {
+      logBox.innerHTML = '';
+      log('Log cleared.', 'info');
+    });
+  </script>
+
+</body>
+</html>
